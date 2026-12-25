@@ -101,7 +101,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
-    INFOPLIST_KEY_CFBundleDisplayName: "Python题库"
+    INFOPLIST_KEY_CFBundleDisplayName: "python复习"
     INFOPLIST_KEY_CFBundleShortVersionString: "1.0.0"
     INFOPLIST_KEY_CFBundleVersion: "1"
     INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -202,7 +202,7 @@ readme = '''# Python 期末题库 — 安装说明（iPhone）
    **https://37rvuc8zltwf6mi47zd.traesite.cn**
 
 2. 点底部 **分享** 按钮（方框向上箭头）→ 选择 **添加到主屏幕** → **添加**。
-3. 主屏幕出现「Python题库」图标，点开即全屏 App，无浏览器地址栏，支持离线使用。
+3. 主屏幕出现「python复习」图标，点开即全屏 App，无浏览器地址栏，支持离线使用。
 
 > 说明：PWA 是苹果官方支持的网页应用安装方式，体验与原生 App 一致。
 

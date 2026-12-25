@@ -11,7 +11,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
-    INFOPLIST_KEY_CFBundleDisplayName: "Python题库"
+    INFOPLIST_KEY_CFBundleDisplayName: "python复习"
     INFOPLIST_KEY_CFBundleShortVersionString: "1.0.0"
     INFOPLIST_KEY_CFBundleVersion: "1"
     INFOPLIST_KEY_UILaunchScreen_Generation: YES

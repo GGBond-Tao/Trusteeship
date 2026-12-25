@@ -117,7 +117,7 @@ os.makedirs(os.path.join(APP_SRC, "res", "values"), exist_ok=True)
 with open(os.path.join(APP_SRC, "res", "values", "strings.xml"), "w", encoding="utf-8") as f:
     f.write('''<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Python题库</string>
+    <string name="app_name">python复习</string>
 </resources>
 ''')
 with open(os.path.join(APP_SRC, "res", "values", "themes.xml"), "w", encoding="utf-8") as f:
