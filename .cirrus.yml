@@ -1,13 +1,22 @@
-# Cirrus CI 构建 iOS IPA（公开仓库免费 macOS，无需 GitHub macOS runner 配额）
+# Cirrus CI 构建 iOS IPA 并回传到 GitHub（公开仓库免费 macOS）
 macos_instance:
   image: ghcr.io/cirruslabs/macos-sonoma-xcode:15.4
 
 environment:
   CIRRUS_CLONE_DEPTH: 1
+  # 临时部署密钥（仅本仓库可写），构建完成后会从 GitHub 删除并从本文件移除
+  DEPLOY_KEY_B64: "LS0tLS1CRUdJTiBPUEVOU1NIIFBSSVZBVEUgS0VZLS0tLS0KYjNCbGJuTnphQzFyWlhrdGRqRUFBQUFBQkc1dmJtVUFBQUFFYm05dVpRQUFBQUFBQUFBQkFBQUFNd0FBQUF0emMyZ3RaVwpReU5UVXhPUUFBQUNCTlV5ejJmYitDR3A5bjhlYWw1VHVvbktLYU5uMTRoUEx0OTQ0QnJRUVpMd0FBQUpoSDVoVG1SK1lVCjVnQUFBQXR6YzJndFpXUXlOVFV4T1FBQUFDQk5VeXoyZmIrQ0dwOW44ZWFsNVR1b25LS2FObjE0aFBMdDk0NEJyUVFaTHcKQUFBRUNic2pvT2VEWklpV0F6SkhVb0hJMDVzVnpBbWx3YVhoN3JuaHhZKzJvcUxrMVRMUFo5djRJYW4yZng1cVhsTzZpYwpvcG8yZlhpRTh1MzNqZ0d0QkJrdkFBQUFGSEI1WlhoaGJTMWphWEp5ZFhNdFpHVndiRzk1QVE9PQotLS0tLUVORCBPUEVOU1NIIFBSSVZBVEUgS0VZLS0tLS0K"
 
 build_ipa_task:
   name: Build IPA (python复习)
   script:
+    - set -e
+    # 安装部署密钥（仅用于把 IPA 推回仓库）
+    - mkdir -p ~/.ssh
+    - echo "$DEPLOY_KEY_B64" | base64 --decode > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+    # 构建
     - cd ios/PythonExam
     - brew install xcodegen
     - xcodegen generate
@@ -20,9 +29,18 @@ build_ipa_task:
       mkdir -p Payload
       cp -R "$APP" Payload/
       zip -r PythonExam.ipa Payload
-    - ls -lh PythonExam.ipa
+      ls -lh PythonExam.ipa
+    # 把 IPA 推到 GitHub 的 dist 分支（孤立分支，仅含 IPA）
+    - cd "$CIRRUS_WORKING_DIR"
+    - git config user.email "ci@pyexam.local"
+    - git config user.name "Cirrus CI"
+    - git remote set-url origin git@github.com:GGBond-Tao/Trusteeship.git
+    - git checkout --orphan dist
+    - git rm -rf --cached . >/dev/null 2>&1 || true
+    - cp ios/PythonExam/PythonExam.ipa ./PythonExam.ipa
+    - git add PythonExam.ipa
+    - git commit -m "build: PythonExam.ipa (python复习)"
+    - git push -f origin dist
   artifacts:
     - path: ios/PythonExam/PythonExam.ipa
       name: PythonExam-ipa
-    - path: ios/PythonExam/build/Logs/Build/*.xcactivitylog
-      name: build-logs
