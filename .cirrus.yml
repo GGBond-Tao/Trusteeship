@@ -1,0 +1,28 @@
+# Cirrus CI 构建 iOS IPA（公开仓库免费 macOS，无需 GitHub macOS runner 配额）
+macos_instance:
+  image: ghcr.io/cirruslabs/macos-sonoma-xcode:15.4
+
+environment:
+  CIRRUS_CLONE_DEPTH: 1
+
+build_ipa_task:
+  name: Build IPA (python复习)
+  script:
+    - cd ios/PythonExam
+    - brew install xcodegen
+    - xcodegen generate
+    - |
+      xcodebuild -project PythonExam.xcodeproj -scheme PythonExam \
+        -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+    - |
+      APP=build/Build/Products/Release-iphoneos/PythonExam.app
+      rm -rf Payload PythonExam.ipa
+      mkdir -p Payload
+      cp -R "$APP" Payload/
+      zip -r PythonExam.ipa Payload
+    - ls -lh PythonExam.ipa
+  artifacts:
+    - path: ios/PythonExam/PythonExam.ipa
+      name: PythonExam-ipa
+    - path: ios/PythonExam/build/Logs/Build/*.xcactivitylog
+      name: build-logs
