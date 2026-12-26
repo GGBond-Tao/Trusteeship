@@ -13,9 +13,9 @@ build_ipa_task:
     - set -e
     # 安装部署密钥（仅用于把 IPA 推回仓库）
     - mkdir -p ~/.ssh
-    - echo "$DEPLOY_KEY_B64" | base64 --decode > ~/.ssh/id_ed25519
+    - echo "$DEPLOY_KEY_B64" | openssl base64 -d -A > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
-    - ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+    - export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519"
     # 构建
     - cd ios/PythonExam
     - brew install xcodegen
