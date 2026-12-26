@@ -1,0 +1,34 @@
+# buddy.works pipeline: build unsigned iOS IPA on a native macOS VM,
+# then push it back to the GitHub `dist` branch for download.
+- pipeline: "Build iOS IPA"
+  trigger_mode: "MANUAL"
+  refs:
+    - "refs/heads/main"
+  actions:
+    - action: "Build & upload IPA"
+      type: "NATIVE_BUILD_MAC"
+      trigger_time: "ON_EVERY_EXECUTION"
+      working_directory: "/Users/buddy/project"
+      shell: "BASH"
+      xcode_version: "15.0"
+      commands: |
+        set -e
+        echo "== install tools =="
+        brew install xcodegen python >/dev/null
+        echo "== generate Xcode project =="
+        cd ios/PythonExam
+        xcodegen generate
+        echo "== build (unsigned) =="
+        xcodebuild -project PythonExam.xcodeproj -scheme PythonExam \
+          -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        echo "== package IPA =="
+        APP=build/Build/Products/Release-iphoneos/PythonExam.app
+        rm -rf Payload PythonExam.ipa
+        mkdir -p Payload
+        cp -R "$APP" Payload/
+        zip -r PythonExam.ipa Payload
+        ls -la PythonExam.ipa
+        IPA="$PWD/PythonExam.ipa"
+        echo "== push IPA to GitHub dist branch =="
+        cd /Users/buddy/project
+        python3 ci/push_ipa_to_github.py "$IPA"
