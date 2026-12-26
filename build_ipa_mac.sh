@@ -1,23 +1,37 @@
 #!/bin/bash
-# One-shot IPA builder for a cloud Mac.
-# Usage:  export GH_TOKEN='<your GitHub PAT with repo scope>'  &&  bash build_ipa_mac.sh
+# One-shot IPA builder for a cloud Mac. Admin/root access is NOT required.
+# Usage:  export GH_TOKEN='<GitHub PAT with repo scope>'  &&  bash build_ipa_mac.sh
 # Builds PythonExam.app (unsigned) and pushes PythonExam.ipa to the GitHub `dist` branch.
 set -e
 
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$REPO_ROOT"
+export PATH="$HOME/.local/bin:$PATH"
 
 : "${GH_TOKEN:?ERROR: set GH_TOKEN first  ->  export GH_TOKEN='ghp_...'}"
 export GH_TOKEN
 
-echo "==> [1/4] Ensure xcodegen is installed"
+echo "==> Toolchain check"
+xcodebuild -version || { echo "ERROR: xcodebuild not found. This Mac must have Xcode installed."; exit 1; }
+python3 --version >/dev/null
+command -v git >/dev/null
+command -v unzip >/dev/null
+command -v curl >/dev/null
+
+echo "==> [1/4] Install xcodegen (user-local, no admin needed)"
 if ! command -v xcodegen >/dev/null 2>&1; then
-  if ! command -v brew >/dev/null 2>&1; then
-    echo "Homebrew not found, installing it first..."
-    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null)"
-  fi
-  brew install xcodegen
+  XG_URL=$(python3 - <<'PY'
+import urllib.request, json
+d = json.loads(urllib.request.urlopen(
+    "https://api.github.com/repos/yonaskolb/XcodeGen/releases/latest", timeout=60).read())
+print([a["browser_download_url"] for a in d["assets"] if a["name"] == "xcodegen.zip"][0])
+PY
+)
+  echo "    downloading $XG_URL"
+  mkdir -p "$HOME/.local/bin"
+  curl -fsSL -o /tmp/xcodegen.zip "$XG_URL"
+  unzip -o /tmp/xcodegen.zip -d "$HOME/.local/bin"
+  chmod +x "$HOME/.local/bin/xcodegen"
 fi
 xcodegen --version
 
