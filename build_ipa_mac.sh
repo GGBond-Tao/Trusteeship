@@ -50,6 +50,12 @@ mkdir -p Payload
 cp -R "$APP" Payload/
 (cd Payload && zip -r ../PythonExam.ipa .)
 ls -lh PythonExam.ipa
+
+# Double insurance: also expose IPA as a CI build artifact (Appcircle reads AC_OUTPUT_DIR).
+if [ -n "${AC_OUTPUT_DIR:-}" ] && [ -d "$AC_OUTPUT_DIR" ]; then
+  cp PythonExam.ipa "$AC_OUTPUT_DIR/PythonExam.ipa" 2>/dev/null && echo "    copied to AC_OUTPUT_DIR" || true
+fi
+
 python3 "$REPO_ROOT/ci/push_ipa_to_github.py" PythonExam.ipa
 
 echo "==> DONE: PythonExam.ipa pushed to the 'dist' branch of GGBond-Tao/Trusteeship."
